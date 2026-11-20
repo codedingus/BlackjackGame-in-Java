@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Black Jack</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="theme-green">
+
+    <!-- START SCREEN: USER SELECTION -->
+    <div id="start-screen" class="screen active">
+        <div class="casino-hero">
+            <div class="brand-badge">PREMIUM CASINO EDITION</div>
+            <h1 class="casino-title">BLACK JACK</h1>
+            <div class="deck-shoe-badge">6-DECK CASINO SHOE • 3:2 PAYOUT</div>
+
+            <!-- Active User Card -->
+            <div class="user-hero-card">
+                <div class="user-avatar-circle" id="user-avatar-initial">P</div>
+                <div class="user-hero-info">
+                    <div class="user-hero-name" id="user-hero-name">Player</div>
+                    <div class="user-hero-badges">
+                        <span class="chips-pill" id="user-hero-chips">$1,000 CHIPS</span>
+                        <span class="trophy-pill" id="user-hero-trophies">0 / 10 TROPHIES</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="hero-stats-grid">
+                <div class="stat-box">
+                    <div class="stat-val" id="hero-winrate">0.0%</div>
+                    <div class="stat-lbl">WIN RATE</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="hero-record">0 - 0</div>
+                    <div class="stat-lbl">W - L</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="hero-streak">0</div>
+                    <div class="stat-lbl">STREAK</div>
+                </div>
+            </div>
+
+            <!-- Start Actions -->
+            <div class="start-actions">
+                <button id="btn-enter-table" class="btn btn-gold btn-large">ENTER TABLE</button>
+                <div class="start-secondary-actions">
+                    <button id="btn-switch-user" class="btn btn-dark">SWITCH USER</button>
+                    <button id="btn-new-user" class="btn btn-dark">NEW PLAYER</button>
+                    <button id="btn-reset-user" class="btn btn-danger-dark">RESET</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN GAME SCREEN -->
+    <div id="game-screen" class="screen">
+        <!-- TOP HEADER BAR -->
+        <header class="game-header">
+            <div class="header-left">
+                <button id="btn-leave-table" class="btn btn-danger-small">LEAVE TABLE</button>
+                <div class="player-pill">
+                    <span class="player-name" id="hdr-player-name">Player</span>
+                </div>
+            </div>
+
+            <div class="header-center">
+                <div class="stats-badge" id="hdr-stats-badge">W: 0  |  L: 0  |  P: 0 (0%)</div>
+            </div>
+
+            <div class="header-right">
+                <div class="bankroll-badge">
+                    <span class="lbl">CHIPS:</span>
+                    <span class="val" id="hdr-chips">$1,000</span>
+                </div>
+                <div class="bet-badge">
+                    <span class="lbl">BET:</span>
+                    <span class="val" id="hdr-bet">$0</span>
+                </div>
+                <button id="btn-theme" class="hdr-btn btn-theme" title="Cycle table theme">THEME</button>
+                <button id="btn-trophies" class="hdr-btn btn-trophies" title="View Achievements">TROPHIES</button>
+                <button id="btn-history" class="hdr-btn btn-history" title="Hand History">HISTORY</button>
+                <button id="btn-rebuy" class="hdr-btn btn-rebuy" title="Reload +$1,000">REBUY</button>
+                <button id="btn-rules" class="hdr-btn btn-rules" title="Blackjack Rules">RULES</button>
+                <button id="btn-sound" class="hdr-btn btn-sound" title="Toggle Sound">SOUND: ON</button>
+            </div>
+        </header>
+
+        <!-- TABLE FELT -->
+        <main class="casino-table" id="casino-felt">
+            <!-- Table HUD (Shoe & Discard) -->
+            <div class="table-hud-top">
+                <div class="shoe-tray" id="shoe-tray" title="6-Deck Shoe">
+                    <div class="shoe-block"></div>
+                    <div class="shoe-info">
+                        <span class="shoe-title">SHOE</span>
+                        <span class="shoe-count" id="shoe-count">312 Cards</span>
+                    </div>
+                </div>
+
+                <div class="discard-tray" id="discard-tray">
+                    <div class="discard-block"></div>
+                    <div class="discard-info">
+                        <span class="discard-title">DISCARD</span>
+                        <span class="discard-count" id="discard-count">0 Cards</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dealer Area -->
+            <section class="dealer-section">
+                <div class="score-indicator" id="dealer-score-label">Dealer : ?</div>
+                <div class="cards-row" id="dealer-cards"></div>
+            </section>
+
+            <!-- Table Felt Inscription -->
+            <div class="felt-inscriptions">
+                <div class="felt-arch-text">BLACKJACK PAYS 3 TO 2</div>
+                <div class="felt-sub-text">Dealer must stand on 17 and draw to 16 • Insurance pays 2 to 1</div>
+            </div>
+
+            <!-- Betting Spot & 3D Chip Stack -->
+            <div class="betting-circle-container">
+                <div class="betting-circle" id="betting-spot">
+                    <canvas id="chip-stack-canvas" width="100" height="90"></canvas>
+                    <div class="bet-spot-text" id="bet-spot-prompt">
+                        <span class="p1">CLICK TO BET</span>
+                        <span class="p2" id="bet-spot-sub">+ $50 / CLICK</span>
+                    </div>
+                </div>
+                <div class="bet-amount-badge" id="bet-amount-pill">$0</div>
+            </div>
+
+            <!-- Player Area -->
+            <section class="player-section">
+                <div class="cards-row" id="player-cards"></div>
+                <div class="score-indicator" id="player-score-label">Player : 0</div>
+            </section>
+
+            <!-- Outcome Banner Overlay -->
+            <div class="outcome-banner" id="outcome-banner">
+                <div class="banner-box" id="banner-box">
+                    <span class="banner-text" id="banner-text">BLACKJACK!</span>
+                </div>
+            </div>
+        </main>
+
+        <!-- BOTTOM CONTROL BAR -->
+        <footer class="game-controls">
+            <div class="status-banner" id="game-status-label">Place Your Bet</div>
+
+            <div class="controls-row">
+                <!-- Chips Container -->
+                <div class="chips-container" id="chips-container">
+                    <button class="chip-btn chip-10" data-amount="10">
+                        <span class="chip-val">$10</span>
+                    </button>
+                    <button class="chip-btn chip-25" data-amount="25">
+                        <span class="chip-val">$25</span>
+                    </button>
+                    <button class="chip-btn chip-50 active" data-amount="50">
+                        <span class="chip-val">$50</span>
+                    </button>
+                    <button class="chip-btn chip-100" data-amount="100">
+                        <span class="chip-val">$100</span>
+                    </button>
+                    <button class="chip-btn chip-500" data-amount="500">
+                        <span class="chip-val">$500</span>
+                    </button>
+                </div>
+
+                <!-- Action Buttons Container -->
+                <div class="actions-container">
+                    <!-- Betting Actions -->
+                    <button id="btn-clear" class="btn btn-red">CLEAR</button>
+                    <button id="btn-double-bet" class="btn btn-gold">2X</button>
+                    <button id="btn-all-in" class="btn btn-gold">ALL IN</button>
+                    <button id="btn-rebet" class="btn btn-blue">REBET</button>
+                    <button id="btn-deal" class="btn btn-green">DEAL</button>
+
+                    <!-- Playing Actions -->
+                    <button id="btn-hit" class="btn btn-green hidden">HIT</button>
+                    <button id="btn-stand" class="btn btn-red hidden">STAND</button>
+                    <button id="btn-double-down" class="btn btn-gold hidden">DOUBLE DOWN</button>
+                    <button id="btn-insurance" class="btn btn-blue hidden">INSURANCE</button>
+                    <button id="btn-surrender" class="btn btn-dark hidden">SURRENDER</button>
+
+                    <!-- Round Over Actions -->
+                    <button id="btn-new-hand" class="btn btn-green hidden">NEW HAND</button>
+                    <button id="btn-rebet-deal" class="btn btn-blue hidden">REBET & DEAL</button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ACHIEVEMENT UNLOCK TOAST -->
+    <div id="achievement-toast" class="achievement-toast">
+        <div class="toast-star">★</div>
+        <div class="toast-content">
+            <div class="toast-title" id="toast-title">TROPHY UNLOCKED!</div>
+            <div class="toast-desc" id="toast-desc">First Victory</div>
+        </div>
+    </div>
+
+    <!-- MODAL: TROPHIES / ACHIEVEMENTS -->
+    <div id="modal-trophies" class="modal-backdrop">
+        <div class="casino-modal">
+            <div class="modal-header">
+                <h2>CASINO ACHIEVEMENTS</h2>
+                <div class="modal-subtitle" id="trophies-summary">0 / 10 UNLOCKED (0%)</div>
+                <div class="trophy-progress-bar">
+                    <div class="trophy-progress-fill" id="trophy-progress-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+            <div class="modal-body scrollable" id="trophies-list"></div>
+            <div class="modal-footer">
+                <button class="btn btn-dark btn-close-modal">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: HAND HISTORY -->
+    <div id="modal-history" class="modal-backdrop">
+        <div class="casino-modal">
+            <div class="modal-header">
+                <h2>SESSION HAND HISTORY</h2>
+                <div class="modal-subtitle" id="history-summary">Net Session Profit: $0</div>
+            </div>
+            <div class="modal-body scrollable">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Outcome</th>
+                            <th>Bet</th>
+                            <th>Profit</th>
+                            <th>Player vs Dealer</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table-body">
+                        <tr><td colspan="5" class="empty-msg">No hands recorded yet this session.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-dark btn-close-modal">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: RULES -->
+    <div id="modal-rules" class="modal-backdrop">
+        <div class="casino-modal">
+            <div class="modal-header">
+                <h2>BLACKJACK RULES</h2>
+                <div class="modal-subtitle">Official Vegas Strip Rules</div>
+            </div>
+            <div class="modal-body scrollable rules-text">
+                <div class="rule-group">
+                    <h3>GAMEPLAY OBJECTIVE</h3>
+                    <p>Beat the dealer's hand total without exceeding 21. Number cards are face value, face cards count as 10, and Aces count as 1 or 11.</p>
+                </div>
+                <div class="rule-group">
+                    <h3>DEALER PLAY</h3>
+                    <p>The dealer must draw cards until their hand reaches at least 17, and must stand on all 17s (including soft 17).</p>
+                </div>
+                <div class="rule-group">
+                    <h3>PAYOUTS</h3>
+                    <p>• <strong>Natural Blackjack (21 on deal):</strong> Pays 3 to 2</p>
+                    <p>• <strong>Standard Win:</strong> Pays 1 to 1 (Even money)</p>
+                    <p>• <strong>Push (Tie):</strong> Original bet returned</p>
+                    <p>• <strong>Insurance:</strong> Pays 2 to 1 if dealer holds Blackjack</p>
+                </div>
+                <div class="rule-group">
+                    <h3>SPECIAL ACTIONS</h3>
+                    <p>• <strong>Double Down:</strong> Double original bet, draw exactly one card, and stand.</p>
+                    <p>• <strong>Surrender:</strong> Forfeit half your bet and end the hand immediately.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-dark btn-close-modal">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRM LEAVE -->
+    <div id="modal-confirm-leave" class="modal-backdrop">
+        <div class="casino-modal modal-sm">
+            <div class="modal-header">
+                <h2>LEAVE TABLE</h2>
+            </div>
+            <div class="modal-body text-center">
+                <p>Are you sure you want to stop this game session and return to the main menu?</p>
+            </div>
+            <div class="modal-footer split-buttons">
+                <button id="btn-confirm-leave" class="btn btn-danger">LEAVE TABLE</button>
+                <button class="btn btn-dark btn-close-modal">STAY</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: NEW / SWITCH USER -->
+    <div id="modal-users" class="modal-backdrop">
+        <div class="casino-modal modal-sm">
+            <div class="modal-header">
+                <h2>SELECT PLAYER</h2>
+            </div>
+            <div class="modal-body scrollable" id="user-selection-list"></div>
+            <div class="modal-footer split-buttons">
+                <button id="btn-modal-create-user" class="btn btn-gold">+ NEW PLAYER</button>
+                <button class="btn btn-dark btn-close-modal">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="audio.js"></script>
+    <script src="achievements.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
+

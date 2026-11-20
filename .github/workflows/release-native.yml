@@ -1,0 +1,191 @@
+name: Build and Release Native Binaries
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-mac:
+    name: Build macOS Native App (.dmg & .zip)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Build Standalone JAR & Icons
+        run: |
+          mkdir -p target/classes target/input dist
+          javac -Xlint:all -d target/classes $(find src/main/java -name "*.java")
+          java scripts/GenerateIcon.java
+          iconutil -c icns target/BlackJack.iconset -o target/BlackJack.icns
+          cp src/main/resources/icon.png target/classes/icon.png
+          jar cfe target/input/Blackjack.jar blackjack.Main -C target/classes .
+
+      - name: Package Native macOS DMG & App Image
+        run: |
+          jpackage \
+            --type dmg \
+            --dest dist \
+            --input target/input \
+            --name "Black Jack" \
+            --main-jar Blackjack.jar \
+            --main-class blackjack.Main \
+            --icon target/BlackJack.icns \
+            --mac-package-name "Black Jack" \
+            --mac-package-identifier com.blackjack.game \
+            --app-version 1.0.0
+
+          jpackage \
+            --type app-image \
+            --dest dist \
+            --input target/input \
+            --name "Black Jack" \
+            --main-jar Blackjack.jar \
+            --main-class blackjack.Main \
+            --icon target/BlackJack.icns \
+            --mac-package-name "Black Jack" \
+            --mac-package-identifier com.blackjack.game \
+            --app-version 1.0.0
+
+          cd dist
+          zip -q -r "BlackJack-macOS.zip" "Black Jack.app"
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: BlackJack-macOS
+          path: |
+            dist/*.dmg
+            dist/BlackJack-macOS.zip
+
+  build-windows:
+    name: Build Windows Native App (.msi & .zip)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Build Standalone JAR
+        shell: bash
+        run: |
+          mkdir -p target/classes target/input dist
+          javac -Xlint:all -d target/classes $(find src/main/java -name "*.java")
+          java scripts/GenerateIcon.java
+          cp src/main/resources/icon.png target/classes/icon.png
+          jar cfe target/input/Blackjack.jar blackjack.Main -C target/classes .
+
+      - name: Package Native Windows App
+        shell: bash
+        run: |
+          jpackage \
+            --type app-image \
+            --dest dist \
+            --input target/input \
+            --name "Black Jack" \
+            --main-jar Blackjack.jar \
+            --main-class blackjack.Main \
+            --win-menu \
+            --win-shortcut \
+            --win-dir-chooser \
+            --app-version 1.0.0
+
+          cd dist
+          7z a -r "BlackJack-Windows.zip" "Black Jack"
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: BlackJack-Windows
+          path: dist/BlackJack-Windows.zip
+
+  build-linux:
+    name: Build Linux Native App (.deb & .tar.gz)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Build Standalone JAR
+        run: |
+          mkdir -p target/classes target/input dist
+          javac -Xlint:all -d target/classes $(find src/main/java -name "*.java")
+          java scripts/GenerateIcon.java
+          cp src/main/resources/icon.png target/classes/icon.png
+          jar cfe target/input/Blackjack.jar blackjack.Main -C target/classes .
+
+      - name: Package Native Linux App
+        run: |
+          jpackage \
+            --type deb \
+            --dest dist \
+            --input target/input \
+            --name "blackjack" \
+            --main-jar Blackjack.jar \
+            --main-class blackjack.Main \
+            --icon target/BlackJack.iconset/icon_512x512.png \
+            --linux-shortcut \
+            --app-version 1.0.0
+
+          jpackage \
+            --type app-image \
+            --dest dist \
+            --input target/input \
+            --name "blackjack" \
+            --main-jar Blackjack.jar \
+            --main-class blackjack.Main \
+            --icon target/BlackJack.iconset/icon_512x512.png \
+            --app-version 1.0.0
+
+          cd dist
+          tar -czf "BlackJack-Linux.tar.gz" "blackjack"
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: BlackJack-Linux
+          path: |
+            dist/*.deb
+            dist/BlackJack-Linux.tar.gz
+
+  release:
+    name: Publish Release
+    needs: [build-mac, build-windows, build-linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            BlackJack-macOS/*
+            BlackJack-Windows/*
+            BlackJack-Linux/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+

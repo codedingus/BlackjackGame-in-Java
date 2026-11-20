@@ -1,0 +1,25 @@
+{
+  "activeUser": "Shamal",
+  "users": [
+    {
+      "name": "Anuj",
+      "tokens": 2325,
+      "wins": 7,
+      "losses": 7,
+      "pushes": 2,
+      "winStreak": 3,
+      "highestWinStreak": 3,
+      "achievements": ["FIRST_WIN", "WIN_STREAK_3"]
+    },
+    {
+      "name": "Shamal",
+      "tokens": 400,
+      "wins": 14,
+      "losses": 47,
+      "pushes": 6,
+      "winStreak": 1,
+      "highestWinStreak": 2,
+      "achievements": ["FIRST_WIN"]
+    }
+  ]
+}
