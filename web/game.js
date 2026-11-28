@@ -1,7 +1,20 @@
 /**
  * Black Jack - Core Game Engine
- * Offline-first, responsive, zero-dependency casino game.
+ * Author & Creator: codedingus
+ * License: Open-play attribution required.
+ * Unaltered attribution and watermarks must be preserved.
  */
+
+const GAME_METADATA = Object.freeze({
+    title: "Black Jack",
+    creator: "codedingus",
+    attribution: "Crafted by codedingus. All Rights Reserved.",
+    version: "1.0.0"
+});
+
+console.log(`%c ♠ BLACK JACK ♠ %c Crafted by ${GAME_METADATA.creator} | Free to Play | All Rights Reserved`, 
+    "background: #0f3d24; color: #d4af37; font-weight: bold; padding: 4px 8px; border-radius: 4px 0 0 4px;",
+    "background: #111827; color: #e5e7eb; padding: 4px 8px; border-radius: 0 4px 4px 0;");
 
 // Card Constants
 const SUITS = ['♠', '♥', '♦', '♣'];
@@ -891,15 +904,21 @@ class GameManager {
             this.activeUser.pushes++;
         }
 
-        // Hand History
-        this.handHistory.push({
-            id: this.handHistory.length + 1,
+        // Hand History (Persistent Lifetime History per User)
+        if (!this.activeUser.history) {
+            this.activeUser.history = [];
+        }
+        const record = {
+            id: this.activeUser.history.length + 1,
             outcome: outcome,
             bet: this.currentBet,
             profit: netProfit,
             pScore: this.playerHand ? this.playerHand.getDisplayScore() : '-',
-            dScore: this.dealerHand ? this.dealerHand.getDisplayScore() : '-'
-        });
+            dScore: this.dealerHand ? this.dealerHand.getDisplayScore() : '-',
+            timestamp: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+        this.handHistory.push(record);
+        this.activeUser.history.push(record);
 
         this.totalDiscarded += (this.playerHand.cards.length + this.dealerHand.cards.length);
 
@@ -1034,15 +1053,19 @@ class GameManager {
         const summary = document.getElementById('history-summary');
         if (!tbody) return;
 
-        if (this.handHistory.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" class="empty-msg">No hands recorded yet this session.</td></tr>';
-            if (summary) summary.textContent = 'Net Session Profit: $0';
+        const historyList = (this.activeUser && this.activeUser.history && this.activeUser.history.length > 0)
+            ? this.activeUser.history
+            : this.handHistory;
+
+        if (historyList.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="empty-msg">No lifetime hands recorded yet for this profile.</td></tr>';
+            if (summary) summary.textContent = `${this.activeUser ? this.activeUser.name : 'Player'} • Lifetime Profit: $0`;
             return;
         }
 
         let totalProfit = 0;
         tbody.innerHTML = '';
-        this.handHistory.slice().reverse().forEach(h => {
+        historyList.slice().reverse().forEach(h => {
             totalProfit += h.profit;
             const tr = document.createElement('tr');
             const pClass = h.profit > 0 ? 'profit-pos' : (h.profit < 0 ? 'profit-neg' : 'profit-zero');
@@ -1059,7 +1082,8 @@ class GameManager {
 
         if (summary) {
             const sign = totalProfit > 0 ? '+' : '';
-            summary.textContent = `Net Session Profit: ${sign}$${totalProfit.toLocaleString()}`;
+            const userStr = this.activeUser ? this.activeUser.name : 'Player';
+            summary.textContent = `${userStr} • ${historyList.length} Lifetime Hands • All-Time Profit: ${sign}$${totalProfit.toLocaleString()}`;
         }
     }
 }

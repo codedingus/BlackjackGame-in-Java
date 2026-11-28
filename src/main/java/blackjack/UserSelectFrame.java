@@ -8,7 +8,7 @@ import java.awt.event.*;
 import java.util.List;
 
 /**
- * Clean & Immersive Casino Startup Screen & User Profile Launcher.
+ * Clean and Immersive Casino Startup Screen and User Profile Launcher.
  */
 @SuppressWarnings({"serial", "this-escape"})
 public class UserSelectFrame extends JFrame {
@@ -348,12 +348,21 @@ public class UserSelectFrame extends JFrame {
         hintLeft.setFont(new Font("Arial", Font.PLAIN, 11));
         hintLeft.setForeground(new Color(160, 175, 190));
 
+        JLabel creatorWatermark = new JLabel(WatermarkProtection.getLobbyCredit());
+        creatorWatermark.setFont(new Font("Georgia", Font.ITALIC, 11));
+        creatorWatermark.setForeground(new Color(212, 175, 55, 180));
+
         JLabel hintRight = new JLabel("Auto-Save Enabled");
         hintRight.setFont(new Font("Arial", Font.BOLD, 11));
         hintRight.setForeground(new Color(100, 200, 140));
 
+        JPanel rightGroup = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 0));
+        rightGroup.setOpaque(false);
+        rightGroup.add(creatorWatermark);
+        rightGroup.add(hintRight);
+
         bar.add(hintLeft, BorderLayout.WEST);
-        bar.add(hintRight, BorderLayout.EAST);
+        bar.add(rightGroup, BorderLayout.EAST);
         return bar;
     }
 

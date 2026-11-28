@@ -1,6 +1,13 @@
 package blackjack;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -158,6 +165,14 @@ public class UserManager {
                 sb.append("\"").append(escapeJson(a)).append("\"");
                 aIdx++;
             }
+            sb.append("],\n");
+            sb.append("      \"history\": [");
+            int hIdx = 0;
+            for (HandHistoryRecord r : p.getHandHistory()) {
+                if (hIdx > 0) sb.append(", ");
+                sb.append("\"").append(escapeJson(r.toSerializedString())).append("\"");
+                hIdx++;
+            }
             sb.append("]\n");
             sb.append("    }");
             if (i < players.size() - 1) {
@@ -243,7 +258,27 @@ public class UserManager {
                 }
             }
 
-            Player p = new Player(name, tokens, wins, losses, pushes, winStreak, highestWinStreak, unlocked);
+            List<HandHistoryRecord> historyList = new ArrayList<>();
+            int histIdx = block.indexOf("\"history\"");
+            if (histIdx != -1) {
+                String sub = block.substring(histIdx);
+                int closeBracket = sub.indexOf("]");
+                if (closeBracket != -1) {
+                    Pattern histPattern = Pattern.compile("\"([^\"]+)\"");
+                    Matcher m = histPattern.matcher(sub.substring(0, closeBracket));
+                    while (m.find()) {
+                        String match = m.group(1);
+                        if (!match.equalsIgnoreCase("history")) {
+                            HandHistoryRecord rec = HandHistoryRecord.fromSerializedString(match.replace("\\\"", "\"").replace("\\\\", "\\"));
+                            if (rec != null) {
+                                historyList.add(rec);
+                            }
+                        }
+                    }
+                }
+            }
+
+            Player p = new Player(name, tokens, wins, losses, pushes, winStreak, highestWinStreak, unlocked, historyList);
             players.add(p);
         }
 

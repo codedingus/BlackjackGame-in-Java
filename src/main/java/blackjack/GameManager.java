@@ -1,5 +1,9 @@
 package blackjack;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 public class GameManager {
 
     private Player player;
@@ -14,11 +18,11 @@ public class GameManager {
     private int payoutAmount;
     private String roundResult;
 
-    private final java.util.List<HandHistoryRecord> handHistory = new java.util.ArrayList<>();
+    private final List<HandHistoryRecord> handHistory = new ArrayList<>();
     private int sessionProfit = 0;
 
     private boolean wasDoubleDown = false;
-    private final java.util.List<Achievement> newlyUnlockedAchievements = new java.util.ArrayList<>();
+    private final List<Achievement> newlyUnlockedAchievements = new ArrayList<>();
 
     private GameState state;
 
@@ -160,7 +164,12 @@ public class GameManager {
         sessionProfit += netProfit;
         String pScore = playerHand != null ? playerHand.getDisplayScore() : "-";
         String dScore = dealerHand != null ? dealerHand.getDisplayScore() : "-";
-        handHistory.add(new HandHistoryRecord(player.getTotalHands(), outcome, currentBet, netProfit, pScore, dScore));
+        HandHistoryRecord record = new HandHistoryRecord(player.getTotalHands(), outcome, currentBet, netProfit, pScore, dScore);
+        handHistory.add(record);
+        if (player != null) {
+            player.addHandHistory(record);
+        }
+        UserManager.getInstance().save();
     }
 
     public boolean addBet(int amount) {
@@ -398,8 +407,8 @@ public class GameManager {
         return roundResult;
     }
 
-    public java.util.List<Achievement> getNewlyUnlockedAchievements() {
-        return java.util.Collections.unmodifiableList(new java.util.ArrayList<>(newlyUnlockedAchievements));
+    public List<Achievement> getNewlyUnlockedAchievements() {
+        return Collections.unmodifiableList(new ArrayList<>(newlyUnlockedAchievements));
     }
 
     public void clearNewlyUnlockedAchievements() {
@@ -460,8 +469,8 @@ public class GameManager {
         state = GameState.BETTING;
     }
 
-    public java.util.List<HandHistoryRecord> getHandHistory() {
-        return java.util.Collections.unmodifiableList(handHistory);
+    public List<HandHistoryRecord> getHandHistory() {
+        return Collections.unmodifiableList(handHistory);
     }
 
     public int getSessionProfit() {

@@ -318,6 +318,17 @@ public class CasinoTablePanel extends JPanel {
         String rules3 = "Insurance Pays 2 to 1";
         int t3X = centerX - (fm2.stringWidth(rules3) / 2);
         g2.drawString(rules3, t3X, textY + 39);
+
+        // Authentic casino felt watermark & creator stamp (cryptographically locked)
+        g2.setFont(new Font("Georgia", Font.BOLD, 10));
+        FontMetrics fmWatermark = g2.getFontMetrics();
+        String watermark = WatermarkProtection.getWatermarkFelt();
+        int wmX = centerX - (fmWatermark.stringWidth(watermark) / 2);
+        int wmY = textY + 58;
+        g2.setColor(new Color(0, 0, 0, 50));
+        g2.drawString(watermark, wmX + 1, wmY + 1);
+        g2.setColor(new Color(212, 175, 55, 75));
+        g2.drawString(watermark, wmX, wmY);
     }
 
     private void paintTableProps(Graphics2D g2, int w, int h) {
@@ -325,76 +336,195 @@ public class CasinoTablePanel extends JPanel {
         int remaining = deck != null ? deck.getRemainingCards() : 312;
         int total = deck != null ? deck.getTotalCards() : 312;
 
-        // Dealer Shoe (Top Right)
-        int shoeW = 125;
-        int shoeH = 54;
-        int shoeX = w - shoeW - 28;
-        int shoeY = 22;
+        // 1. DEALER SHOE (Top Right)
+        int shoeW = 154;
+        int shoeH = 50;
+        int shoeX = w - shoeW - 24;
+        int shoeY = 20;
 
-        // 3D acrylic shoe casing
-        g2.setColor(new Color(20, 22, 28, 230));
+        // Drop shadow
+        g2.setColor(new Color(0, 0, 0, 95));
+        g2.fillRoundRect(shoeX + 2, shoeY + 3, shoeW, shoeH, 10, 10);
+
+        // Container background gradient
+        GradientPaint shoeBg = new GradientPaint(
+            shoeX, shoeY, new Color(24, 28, 34, 240),
+            shoeX, shoeY + shoeH, new Color(14, 16, 20, 240)
+        );
+        g2.setPaint(shoeBg);
         g2.fillRoundRect(shoeX, shoeY, shoeW, shoeH, 10, 10);
+
+        // Gold border
         g2.setColor(theme.getRailTrim());
-        g2.setStroke(new BasicStroke(1.5f));
+        g2.setStroke(new BasicStroke(1.2f));
         g2.drawRoundRect(shoeX, shoeY, shoeW, shoeH, 10, 10);
 
-        // Visual deck thickness stack in shoe
-        int maxStackW = 34;
-        int currentStackW = Math.max(4, (int) (maxStackW * ((double) remaining / total)));
-        g2.setColor(new Color(240, 238, 230));
-        g2.fillRect(shoeX + 8, shoeY + 12, currentStackW, 30);
-        // Red back edge
-        g2.setColor(new Color(170, 22, 30));
-        g2.fillRect(shoeX + 8 + currentStackW - 3, shoeY + 12, 3, 30);
+        // Acrylic Shoe Chamber Slot (left side)
+        int iconX = shoeX + 8;
+        int iconY = shoeY + 9;
+        int iconW = 42;
+        int iconH = 32;
 
-        // Yellow cut card indicator (at 25% threshold)
-        int cutCardX = shoeX + 8 + (int) (maxStackW * 0.25);
-        g2.setColor(new Color(255, 215, 0));
-        g2.fillRect(cutCardX, shoeY + 10, 2, 34);
+        g2.setColor(new Color(10, 12, 16));
+        g2.fillRoundRect(iconX, iconY, iconW, iconH, 4, 4);
+        g2.setColor(new Color(50, 56, 68));
+        g2.setStroke(new BasicStroke(1f));
+        g2.drawRoundRect(iconX, iconY, iconW, iconH, 4, 4);
 
-        // Shoe info
-        g2.setColor(new Color(245, 230, 180));
-        g2.setFont(new Font("Arial", Font.BOLD, 11));
-        g2.drawString("SHOE (" + remaining + " / " + total + ")", shoeX + 46, shoeY + 22);
+        // Card Stack inside shoe
+        int cardX = iconX + 3;
+        int cardY = iconY + 3;
+        int maxStackW = 32;
+        int cardH = 26;
+        int currentStackW = Math.max(3, (int) (maxStackW * ((double) remaining / total)));
 
-        if (showCardCount && deck != null) {
-            // Hi-Lo Count HUD
-            int rc = deck.getRunningCount();
-            double tc = deck.getTrueCount();
-            String countText = String.format("RC: %+d | TC: %+0.1f", rc, tc);
-            g2.setColor(new Color(110, 225, 255));
-            g2.setFont(new Font("Arial", Font.BOLD, 10));
-            g2.drawString(countText, shoeX + 46, shoeY + 40);
-        } else {
-            int pct = deck != null ? deck.getShoePercentDealt() : 0;
-            g2.setColor(new Color(210, 215, 225));
-            g2.setFont(new Font("Arial", Font.PLAIN, 11));
-            g2.drawString(pct + "% Dealt", shoeX + 46, shoeY + 40);
+        // Ivory paper card body gradient
+        GradientPaint cardGrad = new GradientPaint(
+            cardX, cardY, new Color(245, 242, 235),
+            cardX + currentStackW, cardY, new Color(228, 222, 212)
+        );
+        g2.setPaint(cardGrad);
+        g2.fillRect(cardX, cardY, currentStackW, cardH);
+
+        // Fine card paper edge striations
+        g2.setColor(new Color(205, 200, 190));
+        for (int ly = cardY + 4; ly < cardY + cardH; ly += 4) {
+            g2.drawLine(cardX, ly, cardX + currentStackW - 3, ly);
         }
 
-        // Discard Tray (Top Left)
-        int trayW = 95;
-        int trayH = 54;
-        int trayX = 28;
-        int trayY = 22;
+        // Red casino card back on face
+        g2.setColor(new Color(185, 28, 38));
+        g2.fillRect(cardX + currentStackW - 3, cardY, 3, cardH);
+        g2.setColor(new Color(212, 175, 55));
+        g2.fillRect(cardX + currentStackW - 1, cardY, 1, cardH);
 
-        g2.setColor(new Color(20, 22, 28, 200));
+        // Yellow cut card indicator (contained strictly within the card tray)
+        int cutCardOffset = (int) (maxStackW * 0.25);
+        if (currentStackW > cutCardOffset) {
+            int cutX = cardX + cutCardOffset;
+            g2.setColor(new Color(255, 210, 0));
+            g2.fillRect(cutX, cardY - 1, 2, cardH + 2);
+        }
+
+        // Weighted black acrylic sliding wedge behind the cards
+        int sliderX = cardX + currentStackW;
+        int sliderW = (iconX + iconW - 3) - sliderX;
+        if (sliderW > 2) {
+            g2.setColor(new Color(26, 30, 38));
+            g2.fillRect(sliderX, cardY + 2, sliderW, cardH - 4);
+            g2.setColor(new Color(65, 72, 85));
+            g2.fillOval(sliderX + (sliderW / 2) - 2, cardY + (cardH / 2) - 4, 4, 8);
+        }
+
+        // Shoe Info & Progress Gauge (right side)
+        int textX = shoeX + 57;
+        g2.setColor(new Color(245, 228, 175));
+        g2.setFont(new Font("Georgia", Font.BOLD, 12));
+        g2.drawString("SHOE", textX, shoeY + 18);
+
+        g2.setFont(new Font("Arial", Font.BOLD, 11));
+        g2.setColor(new Color(225, 230, 240));
+        g2.drawString(remaining + " / " + total, textX + 42, shoeY + 18);
+
+        // Penetration Progress Bar
+        int barX = textX;
+        int barY = shoeY + 24;
+        int barW = 86;
+        int barH = 5;
+
+        g2.setColor(new Color(32, 36, 44));
+        g2.fillRoundRect(barX, barY, barW, barH, 3, 3);
+
+        int fillW = Math.max(0, (int) (barW * ((double) remaining / total)));
+        Color barColor = (remaining > total * 0.25) ? new Color(52, 199, 89) : new Color(255, 179, 0);
+        g2.setColor(barColor);
+        g2.fillRoundRect(barX, barY, fillW, barH, 3, 3);
+
+        // 25% cut card marker on the bar
+        g2.setColor(new Color(255, 210, 0, 200));
+        g2.fillRect(barX + (int) (barW * 0.25), barY - 1, 1, barH + 2);
+
+        // Secondary text below progress bar
+        if (showCardCount && deck != null) {
+            int rc = deck.getRunningCount();
+            double tc = deck.getTrueCount();
+            String countText = String.format("RC: %+d  •  TC: %+0.1f", rc, tc);
+            g2.setColor(new Color(110, 225, 255));
+            g2.setFont(new Font("Arial", Font.BOLD, 10));
+            g2.drawString(countText, textX, shoeY + 42);
+        } else {
+            int pct = deck != null ? deck.getShoePercentDealt() : 0;
+            g2.setColor(new Color(160, 170, 185));
+            g2.setFont(new Font("Arial", Font.PLAIN, 10));
+            g2.drawString(pct + "% Dealt  •  6 Decks", textX, shoeY + 42);
+        }
+
+        // 2. DISCARD TRAY (Top Left)
+        int trayW = 132;
+        int trayH = 50;
+        int trayX = 24;
+        int trayY = 20;
+
+        // Drop shadow
+        g2.setColor(new Color(0, 0, 0, 95));
+        g2.fillRoundRect(trayX + 2, trayY + 3, trayW, trayH, 10, 10);
+
+        // Container background
+        GradientPaint trayBg = new GradientPaint(
+            trayX, trayY, new Color(24, 28, 34, 230),
+            trayX, trayY + trayH, new Color(14, 16, 20, 230)
+        );
+        g2.setPaint(trayBg);
         g2.fillRoundRect(trayX, trayY, trayW, trayH, 10, 10);
-        g2.setColor(new Color(160, 165, 175, 140));
+
+        // Border
+        g2.setColor(new Color(160, 170, 185, 110));
         g2.setStroke(new BasicStroke(1.2f));
         g2.drawRoundRect(trayX, trayY, trayW, trayH, 10, 10);
 
-        int discarded = Math.max(0, total - remaining);
-        int maxDiscardW = 28;
-        int discardStackW = Math.max(2, (int) (maxDiscardW * ((double) discarded / total)));
-        g2.setColor(new Color(120, 125, 135));
-        g2.fillRect(trayX + 8, trayY + 12, discardStackW, 30);
+        // Discard rack slot (left side)
+        int tIconX = trayX + 8;
+        int tIconY = trayY + 9;
+        int tIconW = 34;
+        int tIconH = 32;
 
-        g2.setColor(new Color(195, 200, 210));
-        g2.setFont(new Font("Arial", Font.BOLD, 11));
-        g2.drawString("DISCARD", trayX + 40, trayY + 24);
-        g2.setFont(new Font("Arial", Font.PLAIN, 11));
-        g2.drawString(discarded + " Cards", trayX + 40, trayY + 40);
+        g2.setColor(new Color(10, 12, 16));
+        g2.fillRoundRect(tIconX, tIconY, tIconW, tIconH, 4, 4);
+        g2.setColor(new Color(50, 56, 68));
+        g2.drawRoundRect(tIconX, tIconY, tIconW, tIconH, 4, 4);
+
+        int discarded = Math.max(0, total - remaining);
+        int maxDiscW = tIconW - 6;
+        int discW = Math.max(0, (int) (maxDiscW * ((double) discarded / total)));
+        if (discW > 0) {
+            g2.setColor(new Color(175, 26, 36));
+            g2.fillRect(tIconX + 3, tIconY + 4, discW, 24);
+            g2.setColor(new Color(215, 210, 200));
+            g2.fillRect(tIconX + 3 + discW - 1, tIconY + 4, 1, 24);
+        }
+
+        // Discard Info
+        int tTextX = trayX + 48;
+        g2.setColor(new Color(200, 205, 215));
+        g2.setFont(new Font("Georgia", Font.BOLD, 12));
+        g2.drawString("DISCARD", tTextX, trayY + 18);
+
+        // Discard bar
+        int dBarX = tTextX;
+        int dBarY = trayY + 24;
+        int dBarW = 74;
+        int dBarH = 5;
+
+        g2.setColor(new Color(32, 36, 44));
+        g2.fillRoundRect(dBarX, dBarY, dBarW, dBarH, 3, 3);
+
+        int dFillW = Math.max(0, (int) (dBarW * ((double) discarded / total)));
+        g2.setColor(new Color(140, 150, 165));
+        g2.fillRoundRect(dBarX, dBarY, dFillW, dBarH, 3, 3);
+
+        g2.setColor(new Color(160, 170, 185));
+        g2.setFont(new Font("Arial", Font.PLAIN, 10));
+        g2.drawString(discarded + " Cards", tTextX, trayY + 42);
     }
 
     private void paintBettingSpot(Graphics2D g2, int w, int h) {
@@ -463,8 +593,10 @@ public class CasinoTablePanel extends JPanel {
         int remainder = totalBet;
 
         ChipInfo[] palette = {
-                new ChipInfo(500, new Color(125, 40, 165), new Color(245, 175, 45), new Color(255, 225, 115), new Color(55, 15, 75)),
-                new ChipInfo(100, new Color(28, 30, 36), new Color(212, 175, 55), new Color(255, 215, 75), new Color(14, 15, 18)),
+                new ChipInfo(500, new Color(125, 40, 165), new Color(245, 175, 45), new Color(255, 225, 115),
+                        new Color(55, 15, 75)),
+                new ChipInfo(100, new Color(28, 30, 36), new Color(212, 175, 55), new Color(255, 215, 75),
+                        new Color(14, 15, 18)),
                 new ChipInfo(50, new Color(215, 38, 45), Color.WHITE, Color.WHITE, new Color(95, 16, 20)),
                 new ChipInfo(25, new Color(24, 135, 70), Color.WHITE, Color.WHITE, new Color(12, 60, 32)),
                 new ChipInfo(10, new Color(30, 100, 210), Color.WHITE, Color.WHITE, new Color(16, 45, 95))
@@ -477,7 +609,8 @@ public class CasinoTablePanel extends JPanel {
             }
         }
 
-        if (chips.isEmpty()) return;
+        if (chips.isEmpty())
+            return;
 
         if (chips.size() <= 5) {
             renderSingleChipStack(g2, cx, baseY, chips);
@@ -491,7 +624,8 @@ public class CasinoTablePanel extends JPanel {
     }
 
     private void renderSingleChipStack(Graphics2D g2, int cx, int baseY, List<ChipInfo> stack) {
-        if (stack.isEmpty()) return;
+        if (stack.isEmpty())
+            return;
 
         int chipW = 48;
         int chipH = 10;
@@ -511,8 +645,8 @@ public class CasinoTablePanel extends JPanel {
             Color cLight = blend(chip.color, Color.WHITE, 0.15f);
             Color cDark = blend(chip.color, Color.BLACK, 0.25f);
             g2.setPaint(new LinearGradientPaint(x, y, x + chipW, y,
-                    new float[]{ 0.0f, 0.3f, 0.7f, 1.0f },
-                    new Color[]{ cDark, cLight, chip.color, cDark }));
+                    new float[] { 0.0f, 0.3f, 0.7f, 1.0f },
+                    new Color[] { cDark, cLight, chip.color, cDark }));
             g2.fillRoundRect(x, y + 2, chipW, chipH, 4, 4);
 
             // Clean vertical edge stripe markers

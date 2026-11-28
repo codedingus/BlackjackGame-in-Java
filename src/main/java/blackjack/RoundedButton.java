@@ -77,25 +77,27 @@ public class RoundedButton extends JButton {
 
         int w = getWidth();
         int h = getHeight();
-        int arc = 22;
+        int arc = 14;
 
         int yOffset = 0;
         if (getModel().isPressed()) {
-            yOffset = 2;
+            yOffset = 1;
         } else if (isHovered && isEnabled()) {
             yOffset = -1;
         }
 
-        // Shadow
+        // Ambient depth shadow
         if (isEnabled()) {
-            g2.setColor(new Color(0, 0, 0, 60));
-            g2.fillRoundRect(2, 4 + (yOffset > 0 ? 0 : 2), w - 4, h - 5, arc, arc);
+            g2.setColor(new Color(0, 0, 0, 70));
+            g2.fillRoundRect(2, 4 + yOffset, w - 4, h - 5, arc, arc);
+            g2.setColor(new Color(0, 0, 0, 35));
+            g2.fillRoundRect(1, 3 + yOffset, w - 2, h - 4, arc, arc);
         }
 
         // Background color
         Color bgColor;
         if (!isEnabled()) {
-            bgColor = new Color(70, 75, 80, 160);
+            bgColor = new Color(50, 54, 60, 180);
         } else if (getModel().isPressed()) {
             bgColor = theme.pressed;
         } else if (isHovered) {
@@ -104,27 +106,39 @@ public class RoundedButton extends JButton {
             bgColor = theme.base;
         }
 
-        // Button background with subtle gradient
-        GradientPaint grad = new GradientPaint(0, yOffset, bgColor.brighter(), 0, h + yOffset, bgColor.darker());
+        // Rich vertical bevel gradient
+        Color topGrad = new Color(
+            Math.min(255, bgColor.getRed() + 25),
+            Math.min(255, bgColor.getGreen() + 25),
+            Math.min(255, bgColor.getBlue() + 25)
+        );
+        Color botGrad = new Color(
+            Math.max(0, bgColor.getRed() - 25),
+            Math.max(0, bgColor.getGreen() - 25),
+            Math.max(0, bgColor.getBlue() - 25)
+        );
+        GradientPaint grad = new GradientPaint(0, 1 + yOffset, topGrad, 0, h - 2 + yOffset, botGrad);
         g2.setPaint(grad);
         g2.fillRoundRect(2, 2 + yOffset, w - 4, h - 5, arc, arc);
 
-        // Border
-        if (!isEnabled()) {
-            g2.setColor(new Color(120, 125, 130, 120));
-        } else if (isHovered) {
-            g2.setColor(Color.WHITE);
-        } else {
-            g2.setColor(new Color(255, 255, 255, 180));
-        }
-        g2.setStroke(new BasicStroke(1.5f));
-        g2.drawRoundRect(2, 2 + yOffset, w - 5, h - 6, arc, arc);
-
-        // Highlight sheen on top half
+        // Top inner rim highlight (modern glass/metal bevel)
         if (isEnabled()) {
-            g2.setColor(new Color(255, 255, 255, 45));
-            g2.fillRoundRect(3, 3 + yOffset, w - 6, (h - 6) / 2, arc, arc);
+            g2.setColor(new Color(255, 255, 255, isHovered ? 65 : 40));
+            g2.drawRoundRect(3, 3 + yOffset, w - 6, (h - 6) / 2, arc - 2, arc - 2);
         }
+
+        // Border: Luminous and themed instead of harsh flat white
+        if (!isEnabled()) {
+            g2.setColor(new Color(90, 95, 105, 100));
+            g2.setStroke(new BasicStroke(1.0f));
+        } else if (isHovered) {
+            g2.setColor(new Color(255, 255, 255, 240));
+            g2.setStroke(new BasicStroke(1.5f));
+        } else {
+            g2.setColor(new Color(255, 255, 255, 120));
+            g2.setStroke(new BasicStroke(1.1f));
+        }
+        g2.drawRoundRect(2, 2 + yOffset, w - 5, h - 6, arc, arc);
 
         // Text
         g2.setFont(getFont());
@@ -133,10 +147,10 @@ public class RoundedButton extends JButton {
         int textY = ((h - fm.getHeight()) / 2) + fm.getAscent() + yOffset;
 
         if (!isEnabled()) {
-            g2.setColor(new Color(170, 175, 180));
+            g2.setColor(new Color(130, 135, 142));
         } else {
-            // Text shadow
-            g2.setColor(new Color(0, 0, 0, 100));
+            // Drop shadow
+            g2.setColor(new Color(0, 0, 0, 160));
             g2.drawString(getText(), textX + 1, textY + 1);
             g2.setColor(Color.WHITE);
         }

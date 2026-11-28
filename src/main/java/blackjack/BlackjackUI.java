@@ -48,14 +48,14 @@ public class BlackjackUI extends JFrame {
     private RoundedButton newHandButton;
     private RoundedButton rebetDealButton;
 
-    private JButton leaveButton;
-    private JButton userButton;
-    private JButton themeButton;
-    private JButton historyButton;
-    private JButton achievementsButton;
-    private JButton rebuyButton;
-    private JButton rulesButton;
-    private JButton soundButton;
+    private HeaderButton leaveButton;
+    private HeaderButton userButton;
+    private HeaderButton themeButton;
+    private HeaderButton historyButton;
+    private HeaderButton achievementsButton;
+    private HeaderButton rebuyButton;
+    private HeaderButton rulesButton;
+    private HeaderButton soundButton;
 
     private boolean isAnimating = false;
     private boolean hideDealerHoleCard = true;
@@ -117,27 +117,25 @@ public class BlackjackUI extends JFrame {
     }
 
     private JPanel createTopPanel() {
-        JPanel topPanel = new JPanel(new BorderLayout());
-        topPanel.setBackground(new Color(15, 20, 26));
+        JPanel topPanel = new JPanel(new BorderLayout(15, 0));
+        topPanel.setBackground(new Color(12, 16, 22));
         topPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 2, 0, new Color(212, 175, 55)),
-                BorderFactory.createEmptyBorder(8, 18, 8, 18)));
+                BorderFactory.createMatteBorder(0, 0, 2, 0, new Color(212, 175, 55, 180)),
+                BorderFactory.createEmptyBorder(7, 16, 7, 16)));
 
-        // Left: Game Title, Profiles, & Active User
+        // Left: Game Title, Leave Table, & Active User
         JPanel leftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         leftPanel.setOpaque(false);
 
         JLabel title = new JLabel("BLACK JACK");
         title.setForeground(new Color(245, 220, 120));
-        title.setFont(new Font("Georgia", Font.BOLD, 18));
+        title.setFont(new Font("Georgia", Font.BOLD, 17));
 
-        leaveButton = new JButton("LEAVE TABLE");
-        styleHeaderButton(leaveButton, new Color(175, 45, 45));
+        leaveButton = new HeaderButton("LEAVE", HeaderButton.HeaderTheme.RED);
         leaveButton.setToolTipText("Leave table and return to main menu (Esc)");
         leaveButton.addActionListener(e -> promptLeaveTable());
 
-        userButton = new JButton("USER: " + gameManager.getPlayer().getName());
-        styleHeaderButton(userButton, new Color(45, 95, 160));
+        userButton = new HeaderButton("USER: " + gameManager.getPlayer().getName(), HeaderButton.HeaderTheme.BLUE);
         userButton.setToolTipText("Switch or manage user profiles");
         userButton.addActionListener(e -> openUserDialog());
 
@@ -145,57 +143,52 @@ public class BlackjackUI extends JFrame {
         leftPanel.add(leaveButton);
         leftPanel.add(userButton);
 
-        // Center: Clean Hand Record & Session Profit
-        statsLabel = new JLabel("Hands: 0  •  Won: 0  •  Lost: 0  •  Pushes: 0  •  Session: $0", SwingConstants.CENTER);
-        statsLabel.setForeground(new Color(205, 215, 230));
-        statsLabel.setFont(new Font("Arial", Font.BOLD, 12));
+        // Center: Compact Session Stats (clean spacing, zero text clipping)
+        statsLabel = new JLabel("Hands: 0   W: 0  L: 0  P: 0   Session: $0", SwingConstants.CENTER);
+        statsLabel.setForeground(new Color(195, 205, 220));
+        statsLabel.setFont(new Font("Arial", Font.BOLD, 11));
 
-        // Right: Bankroll, Bet, and Essential Utility Buttons
-        JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        // Right: Bankroll Capsules and Header Pills
+        JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
         rightPanel.setOpaque(false);
 
         tokenLabel = new JLabel("CHIPS: $1,000");
-        tokenLabel.setForeground(new Color(255, 225, 100));
-        tokenLabel.setFont(new Font("Arial", Font.BOLD, 15));
+        tokenLabel.setForeground(new Color(255, 225, 95));
+        tokenLabel.setFont(new Font("Arial", Font.BOLD, 13));
+        JPanel tokenBadge = createCapsuleBadge(tokenLabel, new Color(212, 175, 55, 180), new Color(30, 26, 16, 220));
 
         betLabel = new JLabel("BET: $0");
-        betLabel.setForeground(new Color(100, 220, 255));
-        betLabel.setFont(new Font("Arial", Font.BOLD, 15));
+        betLabel.setForeground(new Color(110, 235, 255));
+        betLabel.setFont(new Font("Arial", Font.BOLD, 13));
+        JPanel betBadge = createCapsuleBadge(betLabel, new Color(75, 180, 240, 180), new Color(14, 26, 36, 220));
 
-        themeButton = new JButton("THEME");
-        styleHeaderButton(themeButton, new Color(24, 115, 65));
+        themeButton = new HeaderButton("THEME", HeaderButton.HeaderTheme.GREEN);
         themeButton.setToolTipText("Cycle table felt color theme");
         themeButton.addActionListener(e -> cycleTableTheme());
 
-        historyButton = new JButton("HISTORY");
-        styleHeaderButton(historyButton, new Color(85, 65, 120));
+        historyButton = new HeaderButton("HISTORY", HeaderButton.HeaderTheme.PURPLE);
         historyButton.setToolTipText("View session hand history");
         historyButton.addActionListener(e -> openHistoryDialog());
 
-        achievementsButton = new JButton("TROPHIES");
-        styleHeaderButton(achievementsButton, new Color(175, 135, 30));
+        achievementsButton = new HeaderButton("TROPHIES", HeaderButton.HeaderTheme.GOLD);
         achievementsButton.setToolTipText("View casino achievements and milestones");
         achievementsButton.addActionListener(e -> showAchievementsDialog());
 
-        rebuyButton = new JButton("REBUY");
-        styleHeaderButton(rebuyButton, new Color(40, 135, 70));
+        rebuyButton = new HeaderButton("REBUY", HeaderButton.HeaderTheme.GREEN);
         rebuyButton.setToolTipText("Reload +$1,000 chips");
         rebuyButton.addActionListener(e -> rebuyTokens());
 
-        rulesButton = new JButton("RULES");
-        styleHeaderButton(rulesButton, new Color(50, 75, 110));
+        rulesButton = new HeaderButton("RULES", HeaderButton.HeaderTheme.DARK);
         rulesButton.setToolTipText("View Blackjack rules and payouts");
         rulesButton.addActionListener(e -> showRulesDialog());
 
-        soundButton = new JButton("SOUND: ON");
-        styleHeaderButton(soundButton, new Color(75, 80, 95));
+        soundButton = new HeaderButton("SOUND: ON", HeaderButton.HeaderTheme.DARK);
         soundButton.setToolTipText("Toggle sound effects");
         soundButton.addActionListener(e -> toggleSound());
 
-        rightPanel.add(tokenLabel);
-        rightPanel.add(Box.createHorizontalStrut(8));
-        rightPanel.add(betLabel);
-        rightPanel.add(Box.createHorizontalStrut(10));
+        rightPanel.add(tokenBadge);
+        rightPanel.add(betBadge);
+        rightPanel.add(Box.createHorizontalStrut(4));
         rightPanel.add(themeButton);
         rightPanel.add(historyButton);
         rightPanel.add(achievementsButton);
@@ -210,15 +203,30 @@ public class BlackjackUI extends JFrame {
         return topPanel;
     }
 
-    private void styleHeaderButton(JButton btn, Color bg) {
-        btn.setBackground(bg);
-        btn.setForeground(Color.WHITE);
-        btn.setFocusPainted(false);
-        btn.setFont(new Font("Arial", Font.BOLD, 11));
-        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btn.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(255, 255, 255, 120), 1),
-                BorderFactory.createEmptyBorder(5, 10, 5, 10)));
+    private JPanel createCapsuleBadge(JLabel label, Color borderColor, Color bgColor) {
+        JPanel badge = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 3)) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                int w = getWidth();
+                int h = getHeight();
+                int arc = 14;
+
+                g2.setColor(bgColor);
+                g2.fillRoundRect(1, 1, w - 2, h - 3, arc, arc);
+
+                g2.setColor(borderColor);
+                g2.setStroke(new BasicStroke(1.2f));
+                g2.drawRoundRect(1, 1, w - 3, h - 4, arc, arc);
+
+                g2.dispose();
+            }
+        };
+        badge.setOpaque(false);
+        badge.add(label);
+        return badge;
     }
 
     private JPanel createBottomPanel() {
@@ -811,7 +819,7 @@ public class BlackjackUI extends JFrame {
                 : (sessionProfit < 0 ? "-$" + Math.abs(sessionProfit) : "$0");
 
         statsLabel.setText(
-                String.format("Hands: %d  •  Won: %d  •  Lost: %d  •  Pushes: %d  •  Streak: %d  •  Session: %s",
+                String.format("Hands: %d   W: %d  L: %d  P: %d   Streak: %d   Session: %s",
                         player.getTotalHands(),
                         player.getWins(),
                         player.getLosses(),

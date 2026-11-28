@@ -3,23 +3,25 @@
   "users": [
     {
       "name": "Anuj",
-      "tokens": 2325,
-      "wins": 7,
+      "tokens": 2725,
+      "wins": 9,
       "losses": 7,
       "pushes": 2,
-      "winStreak": 3,
-      "highestWinStreak": 3,
-      "achievements": ["FIRST_WIN", "WIN_STREAK_3"]
+      "winStreak": 5,
+      "highestWinStreak": 5,
+      "achievements": ["FIRST_WIN", "WIN_STREAK_3", "DOUBLE_DOWN_HERO", "WIN_STREAK_5"],
+      "history": []
     },
     {
       "name": "Shamal",
-      "tokens": 400,
-      "wins": 14,
-      "losses": 47,
+      "tokens": 513,
+      "wins": 20,
+      "losses": 52,
       "pushes": 6,
-      "winStreak": 1,
-      "highestWinStreak": 2,
-      "achievements": ["FIRST_WIN"]
+      "winStreak": 0,
+      "highestWinStreak": 3,
+      "achievements": ["FIRST_WIN", "DOUBLE_DOWN_HERO", "NATURAL_21", "WIN_STREAK_3"],
+      "history": ["78|BUST|100|-100|Bust (26)|12|2026-11-28 17:18"]
     }
   ]
 }

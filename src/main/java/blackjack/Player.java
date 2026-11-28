@@ -1,8 +1,10 @@
 package blackjack;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 public class Player {
@@ -17,17 +19,23 @@ public class Player {
     private int highestWinStreak;
 
     private final Set<String> achievements = new LinkedHashSet<>();
+    private final java.util.List<HandHistoryRecord> handHistory = new java.util.ArrayList<>();
 
     public Player(String name) {
-        this(name, 1000, 0, 0, 0, 0, 0, null);
+        this(name, 1000, 0, 0, 0, 0, 0, null, null);
     }
 
     public Player(String name, int tokens, int wins, int losses, int pushes, int winStreak, int highestWinStreak) {
-        this(name, tokens, wins, losses, pushes, winStreak, highestWinStreak, null);
+        this(name, tokens, wins, losses, pushes, winStreak, highestWinStreak, null, null);
     }
 
     public Player(String name, int tokens, int wins, int losses, int pushes, int winStreak, int highestWinStreak,
                   Collection<String> unlockedAchievements) {
+        this(name, tokens, wins, losses, pushes, winStreak, highestWinStreak, unlockedAchievements, null);
+    }
+
+    public Player(String name, int tokens, int wins, int losses, int pushes, int winStreak, int highestWinStreak,
+                  Collection<String> unlockedAchievements, Collection<HandHistoryRecord> history) {
         this.name = name != null && !name.trim().isEmpty() ? name.trim() : "Player";
         this.tokens = tokens >= 0 ? tokens : 1000;
         this.wins = Math.max(0, wins);
@@ -39,6 +47,13 @@ public class Player {
             for (String a : unlockedAchievements) {
                 if (a != null && !a.trim().isEmpty()) {
                     this.achievements.add(a.trim().toUpperCase());
+                }
+            }
+        }
+        if (history != null) {
+            for (HandHistoryRecord r : history) {
+                if (r != null) {
+                    this.handHistory.add(r);
                 }
             }
         }
@@ -143,5 +158,23 @@ public class Player {
 
     public int getAchievementCount() {
         return achievements.size();
+    }
+
+    public synchronized java.util.List<HandHistoryRecord> getHandHistory() {
+        return Collections.unmodifiableList(new java.util.ArrayList<>(handHistory));
+    }
+
+    public synchronized void addHandHistory(HandHistoryRecord record) {
+        if (record != null) {
+            handHistory.add(record);
+        }
+    }
+
+    public synchronized int getLifetimeNetProfit() {
+        int net = 0;
+        for (HandHistoryRecord r : handHistory) {
+            net += r.getNetProfit();
+        }
+        return net;
     }
 }
